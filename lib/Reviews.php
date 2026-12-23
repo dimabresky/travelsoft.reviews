@@ -49,7 +49,7 @@ class Reviews {
             $arNav["iNumPage"] = $this->_page;
         }
 
-        $arResult["dbList"] = \CIBlockElement::GetList($this->order, $arFilter, false, $arNav);
+        $arResult["dbList"] = \CIBlockElement::GetList($this->_order, $arFilter, false, $arNav);
 
         $arUsers = array();
         while ($element = $arResult["dbList"]->GetNextElement()) {
@@ -164,13 +164,33 @@ class Reviews {
     }
 
     public function order(string $by, string $direct) {
+        $allowedFields = array(
+            "ID",
+            "DATE_CREATE",
+            "TIMESTAMP_X",
+            "SORT",
+            "NAME",
+            "ACTIVE_FROM",
+            "ACTIVE_TO",
+        );
+        $allowedDirections = array("ASC", "DESC");
+
+        if (!in_array($by, $allowedFields, true)) {
+            $by = "ID";
+        }
+
+        $direct = strtoupper($direct);
+        if (!in_array($direct, $allowedDirections, true)) {
+            $direct = "DESC";
+        }
+
         $this->_order = array($by => $direct);
     }
 
     protected function _setDefault() {
         $this->_page = 1;
         $this->_pageSize = 10;
-        $this->_order = array("ID", "DESC");
+        $this->_order = array("ID" => "DESC");
         $this->_stars = null;
     }
 
