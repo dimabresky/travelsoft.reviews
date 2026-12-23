@@ -109,6 +109,8 @@ class TravelsoftReviewsAdd extends CBitrixComponent {
                                 "size" => $_FILES['images']["size"][$k]
                             );
 
+                            $file["error"] = (int) $file["error"];
+
                             if ($file["error"] === UPLOAD_ERR_NO_FILE || $file["name"] === '' || $file["name"] === null) {
                                 continue;
                             }
