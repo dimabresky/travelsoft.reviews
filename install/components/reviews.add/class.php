@@ -59,6 +59,11 @@ class TravelsoftReviewsAdd extends CBitrixComponent {
                             $this->arResult["ERRORS"][] = "AUTH_FAIL";
                         }
                     }
+
+                    // Гость без успешной авторизации/регистрации не должен сохранять отзыв
+                    if (!$USER->IsAuthorized() && empty($this->arResult['ERRORS'])) {
+                        $this->arResult['ERRORS'][] = 'AUTH_REQUIRED';
+                    }
                 }
 
                 $review = trim(strip_tags($_POST['review']));
@@ -68,7 +73,7 @@ class TravelsoftReviewsAdd extends CBitrixComponent {
                     $this->arResult['ERRORS'][] = 'EMPTY_REVIEW';
                 }
 
-                if (empty($this->arResult['ERRORS'])) {
+                if (empty($this->arResult['ERRORS']) && $USER->IsAuthorized()) {
 
                     $rating = 0;
                     if ($this->arParams['SHOW_RATING_FIELD'] === 'Y') {
@@ -76,27 +81,66 @@ class TravelsoftReviewsAdd extends CBitrixComponent {
                         $mrv = Bitrix\Main\Config\Option::get($module_id, "MAX_RATING_VALUE");
 
                         $rating = (int) trim(strip_tags($_POST['rating']));
-                        if ($rating > $mrv) {
+                        if ($rating < 1) {
+                            $rating = 1;
+                        } elseif ($rating > $mrv) {
                             $rating = $mrv;
                         }
                     }
 
                     $images = array();
-                    if ($this->arParams['SHOW_ADD_IMAGE_FIELD'] === 'Y' && $_FILES['images']) {
+                    if ($this->arParams['SHOW_ADD_IMAGE_FIELD'] === 'Y' && !empty($_FILES['images']) && is_array($_FILES['images']['name'])) {
+
+                        $allowedExt = array('jpg', 'jpeg', 'png', 'gif', 'bmp');
+                        $allowedImageTypes = array(IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_GIF, IMAGETYPE_BMP);
+                        $maxImageSize = 5 * 1024 * 1024;
+                        $imageCount = 0;
 
                         foreach ($_FILES['images']["name"] as $k => $image_name) {
 
-                            if ($k === 5) {
+                            if ($imageCount >= 5) {
                                 break;
                             }
 
-                            $images[] = array(
+                            $file = array(
                                 "name" => $image_name,
                                 "type" => $_FILES['images']["type"][$k],
                                 "tmp_name" => $_FILES['images']["tmp_name"][$k],
                                 "error" => $_FILES['images']["error"][$k],
                                 "size" => $_FILES['images']["size"][$k]
                             );
+
+                            $file["error"] = (int) $file["error"];
+
+                            if ($file["error"] === UPLOAD_ERR_NO_FILE || $file["name"] === '' || $file["name"] === null) {
+                                continue;
+                            }
+
+                            if ($file["error"] !== UPLOAD_ERR_OK) {
+                                $this->arResult['ERRORS'][] = 'IMAGE_UPLOAD_FAIL';
+                                break;
+                            }
+
+                            $ext = strtolower(GetFileExtension($file["name"]));
+                            if (!in_array($ext, $allowedExt, true)) {
+                                $this->arResult['ERRORS'][] = 'IMAGE_UPLOAD_FAIL';
+                                break;
+                            }
+
+                            $imageInfo = @getimagesize($file["tmp_name"]);
+                            if ($imageInfo === false || !in_array($imageInfo[2], $allowedImageTypes, true)) {
+                                $this->arResult['ERRORS'][] = 'IMAGE_UPLOAD_FAIL';
+                                break;
+                            }
+
+                            $checkError = CFile::CheckImageFile($file, $maxImageSize, 0, 0);
+                            if (is_string($checkError) && strlen($checkError) > 0) {
+                                $this->arResult['ERRORS'][] = 'IMAGE_UPLOAD_FAIL';
+                                break;
+                            }
+
+                            $images[] = $file;
+                            $imageCount++;
                         }
                     }
 
