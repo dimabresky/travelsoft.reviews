@@ -68,7 +68,7 @@ class Reviews {
                     $arUser = $arUsers[$arProperties["USER_ID"]["VALUE"]];
                 } else {
                     $arr = \CUser::GetByID($arProperties["USER_ID"]["VALUE"])->Fetch();
-                    if ($arr["ID"] > 0) {
+                    if (is_array($arr) && $arr["ID"] > 0) {
                         $arUser["ID"] = $arr["ID"];
                         $arUser["NAME"] = $this->_formatUserDisplayName($arr);
                         if ($arr["PERSONAL_PHOTO"] > 0) {
