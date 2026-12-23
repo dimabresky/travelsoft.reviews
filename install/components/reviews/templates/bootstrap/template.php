@@ -8,7 +8,15 @@ $this->setFrameMode(true);
 Bitrix\Main\Page\Asset::getInstance()->addCss("/local/modules/travelsoft.reviews/plugins/fancybox/jquery.fancybox.min.css", true);
 Bitrix\Main\Page\Asset::getInstance()->addCss("/local/modules/travelsoft.reviews/plugins/bootstrap/css/bootstrap.min.css", true);
 Bitrix\Main\Page\Asset::getInstance()->addCss("/local/modules/travelsoft.reviews/plugins/bootstrap/css/bootstrap-theme.min.css", true);
-Bitrix\Main\Page\Asset::getInstance()->addJs("/local/modules/travelsoft.reviews/plugins/jquery-3.2.1.min.js", true);
+// Prefer an already loaded Bitrix jQuery 3.x (typically >= 3.5) to avoid downgrading the page.
+// Otherwise load the module's patched jQuery 3.7.1 (fixes CVE-2020-11022/11023, CVE-2019-11358).
+$loadBundledJquery = true;
+if (class_exists("CJSCore") && method_exists("CJSCore", "IsExtensionLoaded") && CJSCore::IsExtensionLoaded("jquery3")) {
+    $loadBundledJquery = false;
+}
+if ($loadBundledJquery) {
+    Bitrix\Main\Page\Asset::getInstance()->addJs("/local/modules/travelsoft.reviews/plugins/jquery-3.7.1.min.js", true);
+}
 Bitrix\Main\Page\Asset::getInstance()->addJs("/local/modules/travelsoft.reviews/plugins/bootstrap/js/bootstrap.min.js", true);
 Bitrix\Main\Page\Asset::getInstance()->addJs("/local/modules/travelsoft.reviews/plugins/raty/jquery.raty.min.js", true);
 Bitrix\Main\Page\Asset::getInstance()->addJs("/local/modules/travelsoft.reviews/plugins/fancybox/jquery.fancybox.min.js", true);
