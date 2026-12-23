@@ -26,9 +26,25 @@ class TravelsoftReviewsList extends CBitrixComponent {
             
             $element_id = intVal($this->arParams["LINK_ELEMENT_ID"]);
             
-            $page = ($_REQUEST["PAGEN_1"] > 1 ? intVal($_REQUEST["PAGEN_1"]) : 1);
+            $page = 1;
+            if (isset($_REQUEST["PAGEN_1"])) {
+                $requestedPage = intVal($_REQUEST["PAGEN_1"]);
+                if ($requestedPage > 1) {
+                    $page = $requestedPage;
+                }
+            }
+            // Guard against abusive page numbers in public load-more requests.
+            if ($page > 10000) {
+                $page = 10000;
+            }
             
-            $pageSize = $this->arParams["PAGE_SIZE"] > 0 ? $this->arParams["PAGE_SIZE"] : 10;
+            $pageSize = intVal($this->arParams["PAGE_SIZE"]);
+            if ($pageSize <= 0) {
+                $pageSize = 10;
+            }
+            if ($pageSize > 100) {
+                $pageSize = 100;
+            }
             
             $cacheId = "travelsoft_reviews" . $element_id . $pageSize . $page;
             
@@ -60,11 +76,17 @@ class TravelsoftReviewsList extends CBitrixComponent {
         }
     }
     
+    /**
+     * Persist only the params needed by the public load-more AJAX endpoint.
+     *
+     * @return void
+     */
     protected function _savaParametersInSession () {
         unset($_SESSION["__rwcp"]);
-        foreach ($this->arParams as $k => $v) {
-            if (strpos($k, "~") !== 0) {
-                $_SESSION["__rwcp"][$k] = $v;
+        $allowed = array("LINK_ELEMENT_ID", "PAGE_SIZE");
+        foreach ($allowed as $key) {
+            if (isset($this->arParams[$key])) {
+                $_SESSION["__rwcp"][$key] = $this->arParams[$key];
             }
         }
     }
