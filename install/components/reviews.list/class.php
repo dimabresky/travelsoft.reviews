@@ -30,7 +30,8 @@ class TravelsoftReviewsList extends CBitrixComponent {
             
             $pageSize = $this->arParams["PAGE_SIZE"] > 0 ? $this->arParams["PAGE_SIZE"] : 10;
             
-            $cacheId = "travelsoft_reviews" . $element_id . $pageSize . $page;
+            // v2: invalidate caches that previously stored author EMAIL
+            $cacheId = "travelsoft_reviews_v2_" . $element_id . $pageSize . $page;
             
             $cache = new \travelsoft\reviews\Cache($cacheId);
             
