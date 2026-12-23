@@ -10,6 +10,8 @@ namespace travelsoft\reviews;
  */
 class Reviews {
 
+    const DEFAULT_AVATAR = "/local/modules/travelsoft.reviews/img/no_user_photo.png";
+
     protected $_filter = array("ACTIVE" => "Y");
     protected $_pageSize = null;
     protected $_stars = null;
@@ -58,22 +60,22 @@ class Reviews {
             $arUser = array(
                 "ID" => null,
                 "PERSONAL_PHOTO" => null,
-                "AVATAR" => "/local/modules/travelsoft.reviews/img/no_user_photo.png",
-                "EMAIL" => null
+                "AVATAR" => self::DEFAULT_AVATAR,
+                "NAME" => null
             );
             if ($arProperties["USER_ID"]["VALUE"] > 0) {
                 if (isset($arUsers[$arProperties["USER_ID"]["VALUE"]])) {
                     $arUser = $arUsers[$arProperties["USER_ID"]["VALUE"]];
                 } else {
                     $arr = \CUser::GetByID($arProperties["USER_ID"]["VALUE"])->Fetch();
-                    if ($arr["ID"] > 0) {
+                    if (is_array($arr) && $arr["ID"] > 0) {
                         $arUser["ID"] = $arr["ID"];
-                        $arUser["EMAIL"] = $arr["EMAIL"];
+                        $arUser["NAME"] = $this->_formatUserDisplayName($arr);
                         if ($arr["PERSONAL_PHOTO"] > 0) {
                             $arUser["PERSONAL_PHOTO"] = $arr["PERSONAL_PHOTO"];
                             $img = \CFile::ResizeImageGet($arr["PERSONAL_PHOTO"], array('width' => 40, 'height' => 40), BX_RESIZE_IMAGE_PROPORTIONAL, true);
                             if ($img) {
-                                $arUser["AVATAR"] = $img["src"];
+                                $arUser["AVATAR"] = $this->_sanitizeAvatarSrc($img["src"]);
                             }
                         }
                         $arUsers[$arUser["ID"]] = $arUser;
@@ -88,12 +90,36 @@ class Reviews {
                     foreach ($arProperties["PICTURES"]["VALUE"] as $id) {
 
                         $img = \CFile::ResizeImageGet($id, array('width' => 600, 'height' => 500), BX_RESIZE_IMAGE_PROPORTIONAL_ALT, true);
-                        $arPictures[] = array("ID" => $id, "SRC" => $img["src"]);
+                        $src = is_array($img) ? $this->_sanitizeUploadSrc($img["src"]) : "";
+                        if ($src !== "") {
+                            $arPictures[] = array("ID" => $id, "SRC" => $src);
+                        }
                     }
                 } else {
                     $img = \CFile::ResizeImageGet($arProperties["PICTURES"]["VALUE"], array('width' => 600, 'height' => 500), BX_RESIZE_IMAGE_PROPORTIONAL_ALT, true);
-                    $arPictures[] = array("ID" => $arProperties["PICTURES"]["VALUE"], "SRC" => $img["src"]);
+                    $src = is_array($img) ? $this->_sanitizeUploadSrc($img["src"]) : "";
+                    if ($src !== "") {
+                        $arPictures[] = array("ID" => $arProperties["PICTURES"]["VALUE"], "SRC" => $src);
+                    }
                 }
+            }
+
+            // Prefer review property USER_NAME, then profile display name; never expose email.
+            $userName = "";
+            if (!empty($arProperties["USER_NAME"]["VALUE"])) {
+                $userName = trim((string) $arProperties["USER_NAME"]["VALUE"]);
+            }
+            if ($userName === "" && !empty($arUser["NAME"])) {
+                $userName = $arUser["NAME"];
+            }
+            if ($userName === "") {
+                $userName = "Пользователь";
+            }
+            $arUser["NAME"] = $userName;
+
+            $userCompany = "";
+            if (!empty($arProperties["USER_COMPANY"]["VALUE"])) {
+                $userCompany = $arProperties["USER_COMPANY"]["VALUE"];
             }
 
             $arResult["ITEMS"][] = array(
@@ -104,9 +130,8 @@ class Reviews {
                 "~REVIEW_TEXT" => $arFields["~DETAIL_TEXT"],
                 "USER" => $arUser,
                 "PICTURES" => $arPictures,
-                "USER_NAME" => $arProperties["USER_NAME"]["VALUE"],
-                "USER_COMPANY" => $arProperties["USER_COMPANY"]["VALUE"],
-                "USER_EMAIL" => $arProperties["USER_COMPANY"]["VALUE"]
+                "USER_NAME" => $userName,
+                "USER_COMPANY" => $userCompany
             );
         }
 
@@ -147,6 +172,77 @@ class Reviews {
         $this->_pageSize = 10;
         $this->_order = array("ID", "DESC");
         $this->_stars = null;
+    }
+
+    /**
+     * Public display name from user profile fields. Does not use LOGIN/EMAIL.
+     *
+     * @param array $userRow
+     * @return string
+     */
+    protected function _formatUserDisplayName(array $userRow) {
+        $parts = array();
+        foreach (array("NAME", "LAST_NAME") as $field) {
+            $value = trim((string) $userRow[$field]);
+            if ($value !== "") {
+                $parts[] = $value;
+            }
+        }
+        return trim(implode(" ", $parts));
+    }
+
+    /**
+     * Allow only local avatar paths (upload resize cache or module default).
+     *
+     * @param mixed $src
+     * @return string
+     */
+    protected function _sanitizeAvatarSrc($src) {
+        $src = $this->_sanitizeLocalSrc($src);
+        if ($src === "") {
+            return self::DEFAULT_AVATAR;
+        }
+        if ($src === self::DEFAULT_AVATAR || strpos($src, "/upload/") === 0) {
+            return $src;
+        }
+        return self::DEFAULT_AVATAR;
+    }
+
+    /**
+     * Allow only local /upload/ paths for gallery images.
+     *
+     * @param mixed $src
+     * @return string
+     */
+    protected function _sanitizeUploadSrc($src) {
+        $src = $this->_sanitizeLocalSrc($src);
+        if ($src !== "" && strpos($src, "/upload/") === 0) {
+            return $src;
+        }
+        return "";
+    }
+
+    /**
+     * Reject absolute/protocol-relative URLs and path traversal.
+     *
+     * @param mixed $src
+     * @return string
+     */
+    protected function _sanitizeLocalSrc($src) {
+        if (!is_string($src)) {
+            return "";
+        }
+        $src = trim($src);
+        if ($src === "" || strpos($src, "..") !== false) {
+            return "";
+        }
+        if (preg_match('#^(?:[a-z][a-z0-9+.-]*:)?//#i', $src)) {
+            return "";
+        }
+        if ($src[0] !== "/") {
+            return "";
+        }
+        return $src;
     }
 
 }
