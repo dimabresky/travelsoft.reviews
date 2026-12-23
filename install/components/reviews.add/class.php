@@ -89,9 +89,10 @@ class TravelsoftReviewsAdd extends CBitrixComponent {
                     }
 
                     $images = array();
-                    if ($this->arParams['SHOW_ADD_IMAGE_FIELD'] === 'Y' && !empty($_FILES['images'])) {
+                    if ($this->arParams['SHOW_ADD_IMAGE_FIELD'] === 'Y' && !empty($_FILES['images']) && is_array($_FILES['images']['name'])) {
 
                         $allowedExt = array('jpg', 'jpeg', 'png', 'gif', 'bmp');
+                        $allowedImageTypes = array(IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_GIF, IMAGETYPE_BMP);
                         $maxImageSize = 5 * 1024 * 1024;
                         $imageCount = 0;
 
@@ -127,7 +128,7 @@ class TravelsoftReviewsAdd extends CBitrixComponent {
                             }
 
                             $imageInfo = @getimagesize($file["tmp_name"]);
-                            if ($imageInfo === false) {
+                            if ($imageInfo === false || !in_array($imageInfo[2], $allowedImageTypes, true)) {
                                 $this->arResult['ERRORS'][] = 'IMAGE_UPLOAD_FAIL';
                                 break;
                             }
