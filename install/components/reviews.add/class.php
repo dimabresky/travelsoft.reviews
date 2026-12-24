@@ -21,11 +21,15 @@ class TravelsoftReviewsAdd extends CBitrixComponent {
             
             $this->arResult['ERRORS'] = array();
 
-            if (check_bitrix_sessid() && strlen($_POST["add_review"]) > 0) {
+            if (check_bitrix_sessid() && strlen($_POST["add_review"] ?? '') > 0) {
 
                 if (!$USER->isAuthorized()) {
 
                     if (key_exists('confirm_password', $_POST)) {
+
+                        // Результат регистрации должен быть определён до чтения TYPE
+                        // (например, при ошибке captcha ветка Register не выполняется)
+                        $result = array('TYPE' => 'ERROR');
 
                         if (\Bitrix\Main\Config\Option::get("main", "captcha_registration") === 'Y') {
 
@@ -66,7 +70,7 @@ class TravelsoftReviewsAdd extends CBitrixComponent {
                     }
                 }
 
-                $review = trim(strip_tags($_POST['review']));
+                $review = trim(strip_tags($_POST['review'] ?? ''));
 
                 if (strlen($review) == 0) {
 
@@ -80,7 +84,7 @@ class TravelsoftReviewsAdd extends CBitrixComponent {
 
                         $mrv = Bitrix\Main\Config\Option::get($module_id, "MAX_RATING_VALUE");
 
-                        $rating = (int) trim(strip_tags($_POST['rating']));
+                        $rating = (int) trim(strip_tags($_POST['rating'] ?? ''));
                         if ($rating < 1) {
                             $rating = 1;
                         } elseif ($rating > $mrv) {
@@ -218,7 +222,7 @@ class TravelsoftReviewsAdd extends CBitrixComponent {
     public function checkCaptcha() {
 
         global $APPLICATION;
-        if (!$APPLICATION->CaptchaCheckCode($_POST["captcha_word"], $_POST["captcha_sid"])) {
+        if (!$APPLICATION->CaptchaCheckCode($_POST["captcha_word"] ?? '', $_POST["captcha_sid"] ?? '')) {
 
             $this->arResult['ERRORS'][] = "CAPTCHA_FAIL";
             return false;
