@@ -34,10 +34,15 @@ class Statistics {
     public function getForStars(int $stars) {
 
         $cnt = $this->_reviews->stars($stars)->getCount();
+        $percent = 0.0;
+        if ($this->_total_cnt > 0) {
+            $percent = (float)round((100 * $cnt / $this->_total_cnt), 1);
+        }
+
         return array(
             "stars" => $stars,
             "cnt" => $cnt,
-            "percent" => (float)round((100 * $cnt / $this->_total_cnt), 1)
+            "percent" => $percent
         );
     }
 
@@ -55,6 +60,7 @@ class Statistics {
         }
         
         $statistics = array();
+        $total_stars = 0;
         for ($stars = \Bitrix\Main\Config\Option::get("travelsoft.reviews", "MAX_RATING_VALUE"); $stars >=1; $stars--) {
             
             $stat = $this->getForStars($stars);
