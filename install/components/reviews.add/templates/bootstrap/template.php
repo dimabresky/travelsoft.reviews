@@ -35,7 +35,7 @@ $this->setFrameMode(true);
                     <?php if (!$USER->IsAuthorized()): ?>
                         <div class="form-group">
                             <label for="email">Email</label>
-                            <input value="<?= htmlspecialchars($_POST['email']) ?>" name="email" type="email" class="form-control">
+                            <input value="<?= htmlspecialcharsbx($_POST['email'] ?? '') ?>" name="email" type="email" class="form-control">
                         </div>
                         <div class="form-group">
                             <label for="password"><?= GetMessage("PASSWORD")?></label>
@@ -72,7 +72,7 @@ $this->setFrameMode(true);
                     
                     <div class="form-group">
                         <label for="review"><?= GetMessage("REVIEW")?></label>
-                        <textarea name="review" class="form-control"><?= htmlspecialchars($_POST['review']) ?></textarea>
+                        <textarea name="review" class="form-control"><?= htmlspecialcharsbx($_POST['review'] ?? '') ?></textarea>
                     </div>
 
                 </div>
@@ -96,7 +96,7 @@ $this->setFrameMode(true);
         },
         raty: {
             init: <?php if ($arParams['SHOW_RATING_FIELD'] === 'Y'): ?>true<?php else: ?>false<?php endif ?>,
-                        score: <?= (int) $_POST['rating'] ?>,
+                        score: <?= (int) ($_POST['rating'] ?? 0) ?>,
                         number: <?= Bitrix\Main\Config\Option::get("travelsoft.reviews", "MAX_RATING_VALUE") ?>,
                     },
                     initAddFile: <?php if ($arParams['SHOW_ADD_IMAGE_FIELD'] === 'Y'): ?>true<?php else: ?>false<?php endif ?>,
