@@ -1,4 +1,4 @@
-<?
+<?php
 if (!defined("B_PROLOG_INCLUDED") || B_PROLOG_INCLUDED !== true)
     die();
 
@@ -11,7 +11,7 @@ if (!$arResult["ITEMS"]) {
 $defaultAvatar = "/local/modules/travelsoft.reviews/img/no_user_photo.png";
 ?>
 <div id="reviews-list">
-    <?
+    <?php
     if (defined("TRAVELSOFT_REVIEWS_AJAX_CALL") && TRAVELSOFT_REVIEWS_AJAX_CALL === TRUE) {
         $APPLICATION->RestartBuffer();
     }
@@ -49,24 +49,24 @@ $defaultAvatar = "/local/modules/travelsoft.reviews/img/no_user_photo.png";
                     <div class="user-toolbar">
                         <span class="hidden" itemprop="reviewRating"><?= (int) $arItem["RATING"] ?></span>
                         <span id="review-rating-<?= htmlspecialcharsbx($h) ?>" data-stars="<?= (int) $arItem["RATING"] ?>" class="review-rating"><?= (int) $arItem["RATING"] ?></span>
-                        <? if (!empty($arItem["PICTURES"])) : ?>
+                        <?php if (!empty($arItem["PICTURES"])) : ?>
 
                             <a data-fancybox="gallery-<?= htmlspecialcharsbx($h) ?>" id="gallery-<?= htmlspecialcharsbx(md5("ts_" . time() . $arItem["PICTURES"][0]["ID"])) ?>" class="review-gallery" href="<?= htmlspecialcharsbx($arItem["PICTURES"][0]["SRC"]) ?>">Галерея</a>
                             <span class="hidden">
-                                <? if ($arItem["PICTURES"][1]): ?>
-                                    <? for ($i = 1; $i < count($arItem["PICTURES"]); $i++): ?>
+                                <?php if ($arItem["PICTURES"][1]): ?>
+                                    <?php for ($i = 1; $i < count($arItem["PICTURES"]); $i++): ?>
                                         <a data-fancybox="gallery-<?= htmlspecialcharsbx($h) ?>" id="gallery-<?= htmlspecialcharsbx(md5("ts_" . time() . $arItem["PICTURES"][$i]["ID"])) ?>" class="review-gallery" href="<?= htmlspecialcharsbx($arItem["PICTURES"][$i]["SRC"]) ?>"></a>
-                                    <? endfor ?>
-                                <? endif ?>
+                                    <?php endfor ?>
+                                <?php endif ?>
                             </span>
 
-                        <? endif ?>
+                        <?php endif ?>
                     </div>
                     <div itemprop="reviewBody" id="review-text-<?= htmlspecialcharsbx($h) ?>" class="review-text"><?= htmlspecialcharsbx($reviewText) ?></div>
                 </div>
             </div>
         </div>
-        <?
+        <?php
     endforeach;
     if (defined("TRAVELSOFT_REVIEWS_AJAX_CALL") && TRAVELSOFT_REVIEWS_AJAX_CALL === TRUE) {
         die;
@@ -74,7 +74,7 @@ $defaultAvatar = "/local/modules/travelsoft.reviews/img/no_user_photo.png";
     ?>
 
 </div>
-<?
+<?php
 if (
         isset($arResult["dbList"]->NavPageCount) &&
         isset($arResult["dbList"]->NavPageNomer) &&
@@ -86,9 +86,9 @@ if (
             <button class="btn btn-success" id="show-more-reviews">+ Еще</button>
         </div>
     </div>
-<? endif ?>
+<?php endif ?>
 
-<? $this->addExternalJs($templateFolder . "/_script.min.js", true) ?>
+<?php $this->addExternalJs($templateFolder . "/_script.min.js", true) ?>
 <script>
     window.reviewsListJsParameters = {
         total_stars_count: <?= (int) Bitrix\Main\Config\Option::get("travelsoft.reviews", "MAX_RATING_VALUE") ?>,

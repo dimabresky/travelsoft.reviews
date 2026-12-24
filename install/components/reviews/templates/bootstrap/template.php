@@ -1,4 +1,4 @@
-<?
+<?php
 
 if (!defined("B_PROLOG_INCLUDED") || B_PROLOG_INCLUDED !== true)
     die();
@@ -57,9 +57,9 @@ Bitrix\Main\Page\Asset::getInstance()->addJs("/local/modules/travelsoft.reviews/
 Bitrix\Main\Page\Asset::getInstance()->addJs("/local/modules/travelsoft.reviews/plugins/readmore.min.js", true);
 ?>
 
-<? if ($arParams["SHOW_STATISTICS"] === "Y"): ?>
+<?php if ($arParams["SHOW_STATISTICS"] === "Y"): ?>
 
-    <?
+    <?php
 
     $APPLICATION->IncludeComponent(
             "travelsoft:reviews.statistics", "bootstrap", Array(
@@ -68,9 +68,9 @@ Bitrix\Main\Page\Asset::getInstance()->addJs("/local/modules/travelsoft.reviews/
     );
     ?>
 
-<? endif ?>
+<?php endif ?>
 
-<?
+<?php
 
 $APPLICATION->IncludeComponent(
         "travelsoft:reviews.add", "bootstrap", array(
@@ -83,7 +83,7 @@ $APPLICATION->IncludeComponent(
 ?>
 
 
-<?
+<?php
 
 $APPLICATION->IncludeComponent(
         "travelsoft:reviews.list", "bootstrap", array(
