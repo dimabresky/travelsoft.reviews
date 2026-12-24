@@ -1,13 +1,13 @@
-<?
+<?php
 if (!defined("B_PROLOG_INCLUDED") || B_PROLOG_INCLUDED !== true)
     die();
 
 $this->setFrameMode(true);
 ?>
 
-<? if (isset($_SESSION['__TRAVELSOFT']['REVIEWS_MESS_OK'])): ?>
+<?php if (isset($_SESSION['__TRAVELSOFT']['REVIEWS_MESS_OK'])): ?>
     <div id="add-review-success-message" class="alert alert-success"><?= GetMessage($_SESSION['__TRAVELSOFT']['REVIEWS_MESS_OK']) ?></div>
-<? endif ?>
+<?php endif ?>
 
 <div class="row">
     <div class="text-center col-lg-12 col-md-12 col-sm-12 col-xs-12">
@@ -25,14 +25,14 @@ $this->setFrameMode(true);
             <form enctype="multipart/form-data" role="form" action="<?= $APPLICATION->GetCurPage(false) ?>" method="post">
                 <?= bitrix_sessid_post() ?>
                 <div class="modal-body">
-                    <? if (!empty($arResult['ERRORS'])): ?>
+                    <?php if (!empty($arResult['ERRORS'])): ?>
                         <div class="alert alert-danger">
-                            <? foreach ($arResult['ERRORS'] as $label) : ?>
+                            <?php foreach ($arResult['ERRORS'] as $label) : ?>
                                 <p><?= GetMessage($label) ?></p>
-                            <? endforeach; ?>
+                            <?php endforeach; ?>
                         </div>
-                    <? endif ?>
-                    <? if (!$USER->IsAuthorized()): ?>
+                    <?php endif ?>
+                    <?php if (!$USER->IsAuthorized()): ?>
                         <div class="form-group">
                             <label for="email">Email</label>
                             <input value="<?= htmlspecialchars($_POST['email']) ?>" name="email" type="email" class="form-control">
@@ -56,19 +56,19 @@ $this->setFrameMode(true);
                             </div>
                             <input type="text" class="form-control" name="captcha_word">
                         </div>
-                    <? endif ?>
-                    <? if ($arParams['SHOW_ADD_IMAGE_FIELD'] === 'Y'): ?>
+                    <?php endif ?>
+                    <?php if ($arParams['SHOW_ADD_IMAGE_FIELD'] === 'Y'): ?>
                         <div class="form-group">
                             <button id="add-img-btn" type="button" class="btn btn-success"><?= GetMessage("ADD_PHOTO")?></button>
 
                         </div>
-                    <? endif ?>
-                    <? if ($arParams['SHOW_RATING_FIELD'] === 'Y'): ?>
+                    <?php endif ?>
+                    <?php if ($arParams['SHOW_RATING_FIELD'] === 'Y'): ?>
                     <label for="rating"><?= GetMessage("RATING")?></label>
                         <div class="form-group">
                             <div id="raty-ar"></div>
                         </div>
-                    <? endif ?>
+                    <?php endif ?>
                     
                     <div class="form-group">
                         <label for="review"><?= GetMessage("REVIEW")?></label>
@@ -86,7 +86,7 @@ $this->setFrameMode(true);
 
 
 
-<? $this->addExternalJs($templateFolder . "/_script.min.js", false) ?>
+<?php $this->addExternalJs($templateFolder . "/_script.min.js", false) ?>
 <script>
 
     window.reviewsAddJsParameters = {
@@ -95,15 +95,15 @@ $this->setFrameMode(true);
             authorize: "<?= GetMessage("AUTHORIZATION")?>"
         },
         raty: {
-            init: <? if ($arParams['SHOW_RATING_FIELD'] === 'Y'): ?>true<? else: ?>false<? endif ?>,
+            init: <?php if ($arParams['SHOW_RATING_FIELD'] === 'Y'): ?>true<?php else: ?>false<?php endif ?>,
                         score: <?= (int) $_POST['rating'] ?>,
                         number: <?= Bitrix\Main\Config\Option::get("travelsoft.reviews", "MAX_RATING_VALUE") ?>,
                     },
-                    initAddFile: <? if ($arParams['SHOW_ADD_IMAGE_FIELD'] === 'Y'): ?>true<? else: ?>false<? endif ?>,
-                            triggerReviewModal: <? if (!empty($arResult['ERRORS'])): ?>true<? else: ?>false<? endif ?>,
-                                    scrollToSuccessMessage: <? if ($_SESSION['__TRAVELSOFT']['REVIEWS_MESS_OK']): ?>true<? else: ?>false<? endif ?>
+                    initAddFile: <?php if ($arParams['SHOW_ADD_IMAGE_FIELD'] === 'Y'): ?>true<?php else: ?>false<?php endif ?>,
+                            triggerReviewModal: <?php if (!empty($arResult['ERRORS'])): ?>true<?php else: ?>false<?php endif ?>,
+                                    scrollToSuccessMessage: <?php if ($_SESSION['__TRAVELSOFT']['REVIEWS_MESS_OK']): ?>true<?php else: ?>false<?php endif ?>
                                         };
 
 </script>
 
-<? unset($_SESSION['__TRAVELSOFT']['REVIEWS_MESS_OK']); ?>
+<?php unset($_SESSION['__TRAVELSOFT']['REVIEWS_MESS_OK']); ?>

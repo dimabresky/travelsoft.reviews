@@ -1,4 +1,4 @@
-<?
+<?php
 if (!defined("B_PROLOG_INCLUDED") || B_PROLOG_INCLUDED !== true)
     die();
 
@@ -13,7 +13,7 @@ if (!$arResult["STATISTICS"]["total_count"]) {
         <div class="panel-body">
             <div class="row">
                 <div class="col-lg-8 col-md-8 col-sm-8 col-xs-8">
-                    <?
+                    <?php
                     foreach ($arResult["STATISTICS"]["stars"] as $r_stars):
                         $isBest = "";
                         if ($r_stars["stars"] == Bitrix\Main\Config\Option::get("travelsoft.reviews", "MAX_RATING_VALUE")) {
@@ -27,14 +27,14 @@ if (!$arResult["STATISTICS"]["total_count"]) {
                         <div class="row row-flex row-flex-wrap stat-row">
                             <div class="col-lg-4 col-md-4 col-sm-4 col-xs-4 flex-col stars-box text-right">
                                 <div data-stars="<?= $r_stars["stars"] ?>" class="stars"></div>
-                                <div class="hidden" <?= $isBest ?><?= $isWarst ?>><?= $r_stars["stars"] ?></div>
+                                <div class="hidden" <?= $isBest ?><?= $isWorst ?>><?= $r_stars["stars"] ?></div>
                             </div>
                             <div class="col-lg-8 col-md-8 col-sm-8 col-xs-8 flex-col text-center rating-scale">
                                 <div style="width: <?= $r_stars["percent"] ?>%" class="rating-fill"></div>
                                 <div class="rating-value"><b><?= $r_stars["percent"] ?>%</b></div>
                             </div>
                         </div>
-                    <? endforeach ?>
+                    <?php endforeach ?>
                 </div>
                 <div class="col-lg-4 col-md-4 col-sm-4 col-xs-4 text-center">
                     <div itemprop="ratingValue" class="middle-rating-value">
@@ -47,7 +47,7 @@ if (!$arResult["STATISTICS"]["total_count"]) {
         </div>
     </div>
 </div>
-<? $this->addExternalJs($templateFolder . "/_script.min.js", true) ?>
+<?php $this->addExternalJs($templateFolder . "/_script.min.js", true) ?>
 
 <script>
 
